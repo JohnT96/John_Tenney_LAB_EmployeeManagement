@@ -1,21 +1,30 @@
 
 /*
  * Name: John Tenney
- * Date: November 15, 2026
+ * Date: November 22, 2026
  * File: HourlyEmployee.cs
- * Purpose: Defines an hourly employee who inherits
- * from the Employee base class.
+ * Assignment: SDC320L - Project Week 2
+ * Purpose: Defines an employee who gets paid
+ * based on their hourly rate and hours worked.
  */
 
 // INHERITANCE: HourlyEmployee inherits from Employee.
-public class HourlyEmployee : Employee
+// INTERFACE: HourlyEmployee implements IPayable.
+public class HourlyEmployee : Employee, IPayable
 {
     public decimal HourlyRate { get; set; }
-    public double HoursWorked { get; set; }
+    public decimal HoursWorked { get; set; }
 
+    public decimal CalculateTotalPay()
+    {
+        return HourlyRate * HoursWorked;
+    }
+
+    // POLYMORPHISM: Hourly employees calculate pay
+    // differently than commission employees.
     public decimal CalculatePay()
     {
-        return HourlyRate * (decimal)HoursWorked;
+        return CalculateTotalPay();
     }
 
     public void DisplayHourlyInfo()

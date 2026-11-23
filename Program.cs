@@ -1,12 +1,12 @@
 ﻿
 /*
  * Name: John Tenney
- * Date: November 15, 2026
+ * Date: November 22, 2026
  * File: Program.cs
- * Purpose: Main application for the Week 1
- * Retail Employee Management System.
- * Demonstrates user interaction, inheritance,
- * and composition.
+ * Assignment: SDC320L - Project Week 2
+ * Purpose: Main application for the Retail Employee
+ * Management System. Demonstrates inheritance,
+ * composition, interfaces, and polymorphism.
  */
 
 using System;
@@ -28,8 +28,8 @@ Department management = new Department
     DepartmentName = "Management"
 };
 
-// Create realistic sample employees.
-// INHERITANCE: Each employee type derives from Employee.
+// Create sample employees.
+// INHERITANCE: Each employee type inherits from Employee.
 
 CommissionEmployee employee1 = new CommissionEmployee
 {
@@ -74,16 +74,25 @@ List<Department> departments = new List<Department>
     management
 };
 
-// Display welcome message.
+// INTERFACE: Store different employee types as IPayable.
+// POLYMORPHISM: Each object has its own CalculatePay() method.
+List<IPayable> payroll = new List<IPayable>
+{
+    employee1,
+    employee2,
+    employee3
+};
+
+// Display Week 2 title and welcome message.
 Console.WriteLine("======================================");
 Console.WriteLine("   RETAIL EMPLOYEE MANAGEMENT SYSTEM");
-Console.WriteLine("      SDC320L - Project Week 1");
+Console.WriteLine("      SDC320L - Project Week 2");
 Console.WriteLine("           John Tenney");
 Console.WriteLine("======================================");
 Console.WriteLine();
 Console.WriteLine("Welcome to the Employee Management System!");
-Console.WriteLine("Use the numbered menu to view employee");
-Console.WriteLine("information or select a department.");
+Console.WriteLine("Use the numbered menu to view employees,");
+Console.WriteLine("select a department, or view the payroll.");
 Console.WriteLine();
 
 // Main application menu.
@@ -97,6 +106,7 @@ while (running)
     Console.WriteLine("2. View Sales Department");
     Console.WriteLine("3. View Warehouse Department");
     Console.WriteLine("4. View Management Department");
+    Console.WriteLine("5. View Payroll Summary");
     Console.WriteLine("0. Exit");
     Console.WriteLine("================================");
     Console.Write("Enter your selection: ");
@@ -124,6 +134,32 @@ while (running)
             management.DisplayEmployees();
             break;
 
+        case "5":
+            Console.WriteLine();
+            Console.WriteLine("========== PAYROLL SUMMARY ==========");
+
+            decimal totalPayroll = 0m;
+
+            // POLYMORPHISM: Each employee uses its own
+            // implementation of CalculatePay().
+            foreach (IPayable employee in payroll)
+            {
+                Employee employeeInfo = (Employee)employee;
+
+                decimal pay = employee.CalculatePay();
+
+                Console.WriteLine(
+                    $"{employeeInfo.Name} ({employeeInfo.Department}): {pay:C}"
+                );
+
+                totalPayroll += pay;
+            }
+
+            Console.WriteLine("-------------------------------------");
+            Console.WriteLine($"Total Payroll: {totalPayroll:C}");
+            Console.WriteLine("=====================================");
+            break;
+
         case "0":
             Console.WriteLine("Thank you for using the system!");
             running = false;
@@ -134,4 +170,3 @@ while (running)
             break;
     }
 }
-
