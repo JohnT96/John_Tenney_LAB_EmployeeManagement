@@ -1,36 +1,50 @@
 
 /*
  * Name: John Tenney
- * Date: November 22, 2026
+ * Date: December 1, 2026
  * File: SalariedEmployee.cs
- * Assignment: SDC320L - Project Week 2
- * Purpose: Defines an employee who receives
- * a fixed annual salary.
+ * Assignment: SDC320L - Project Week 3
+ * Purpose: Defines employees who receive a fixed salary.
  */
 
-// INHERITANCE: SalariedEmployee inherits from Employee.
-// INTERFACE: SalariedEmployee implements IPayable.
 public class SalariedEmployee : Employee, IPayable
 {
-    public decimal AnnualSalary { get; set; }
+    // ACCESS SPECIFIERS: Private setter protects salary data.
+    public decimal Salary { get; private set; }
 
-    public decimal CalculateMonthlyPay()
+    // Default constructor.
+    public SalariedEmployee() : base()
     {
-        return AnnualSalary / 12;
+        Salary = 0m;
     }
 
-    // POLYMORPHISM: Salaried employees calculate pay
-    // differently than hourly and commission employees.
-    public decimal CalculatePay()
+    // Parameterized constructor initializes employee information.
+    public SalariedEmployee(int employeeId, string name,
+        string department, string position, decimal salary)
+        : base(employeeId, name, department, position)
     {
-        return CalculateMonthlyPay();
+        Salary = salary;
     }
 
-    public void DisplaySalaryInfo()
+    // Public method allows salary to be updated.
+    public void UpdatePayInfo(decimal salary)
+    {
+        Salary = salary;
+    }
+
+    // ABSTRACTION: Implements the abstract base class method.
+    // POLYMORPHISM: Returns the employee's fixed salary.
+    public override decimal CalculatePay()
+    {
+        return Salary;
+    }
+
+    // Overrides the abstract employee display method.
+    public override void DisplayEmployeeDetails()
     {
         DisplayInfo();
 
-        Console.WriteLine($"Annual Salary: {AnnualSalary:C}");
-        Console.WriteLine($"Monthly Pay: {CalculatePay():C}");
+        Console.WriteLine($"Salary: {Salary:C}");
+        Console.WriteLine($"Total Pay: {CalculatePay():C}");
     }
 }

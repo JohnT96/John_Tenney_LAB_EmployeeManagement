@@ -1,67 +1,69 @@
 ﻿
 /*
  * Name: John Tenney
- * Date: November 22, 2026
+ * Date: December 1, 2026
  * File: Program.cs
- * Assignment: SDC320L - Project Week 2
+ * Assignment: SDC320L - Project Week 3
  * Purpose: Main application for the Retail Employee
- * Management System. Demonstrates inheritance,
- * composition, interfaces, and polymorphism.
+ * Management System. Demonstrates abstraction,
+ * constructors, access specifiers, composition,
+ * interfaces, and polymorphism.
  */
 
 using System;
 using System.Collections.Generic;
 
-// Create departments to demonstrate composition.
-Department sales = new Department
-{
-    DepartmentName = "Sales"
-};
+// CONSTRUCTORS: Create departments using
+// parameterized constructors.
+Department sales = new Department("Sales");
+Department warehouse = new Department("Warehouse");
+Department management = new Department("Management");
 
-Department warehouse = new Department
-{
-    DepartmentName = "Warehouse"
-};
+// Create realistic sample employees using
+// parameterized constructors.
 
-Department management = new Department
-{
-    DepartmentName = "Management"
-};
+CommissionEmployee employee1 = new CommissionEmployee(
+    101,
+    "James Wilson",
+    "Sales",
+    "Sales Consultant",
+    2000m,
+    30000m,
+    0.05m
+);
 
-// Create sample employees.
-// INHERITANCE: Each employee type inherits from Employee.
+HourlyEmployee employee2 = new HourlyEmployee(
+    102,
+    "Sarah Johnson",
+    "Warehouse",
+    "Warehouse Associate",
+    20m,
+    40m
+);
 
-CommissionEmployee employee1 = new CommissionEmployee
-{
-    EmployeeId = 101,
-    Name = "James Wilson",
-    Department = "Sales",
-    Position = "Sales Consultant",
-    BaseSalary = 2000m,
-    TotalSales = 30000m,
-    CommissionRate = 0.05m
-};
+SalariedEmployee employee3 = new SalariedEmployee(
+    103,
+    "Michael Davis",
+    "Management",
+    "Store Manager",
+    1250m
+);
 
-HourlyEmployee employee2 = new HourlyEmployee
-{
-    EmployeeId = 102,
-    Name = "Sarah Johnson",
-    Department = "Warehouse",
-    Position = "Warehouse Associate",
-    HourlyRate = 20m,
-    HoursWorked = 40
-};
+// CONSTRUCTORS: Demonstrate a default constructor.
+// Update the object using public methods instead
+// of directly modifying private property setters.
 
-SalariedEmployee employee3 = new SalariedEmployee
-{
-    EmployeeId = 103,
-    Name = "Michael Davis",
-    Department = "Management",
-    Position = "Store Manager",
-    AnnualSalary = 65000m
-};
+HourlyEmployee employee4 = new HourlyEmployee();
 
-// COMPOSITION: Add employees to their departments.
+employee4.UpdateInfo(
+    "Emily Brown",
+    "Warehouse",
+    "Inventory Associate"
+);
+
+employee4.UpdatePayInfo(18m, 40m);
+
+// COMPOSITION: Add employees to departments.
 sales.AddEmployee(employee1);
 warehouse.AddEmployee(employee2);
 management.AddEmployee(employee3);
@@ -74,8 +76,8 @@ List<Department> departments = new List<Department>
     management
 };
 
-// INTERFACE: Store different employee types as IPayable.
-// POLYMORPHISM: Each object has its own CalculatePay() method.
+// INTERFACE: Different employee types can be
+// stored using the IPayable interface.
 List<IPayable> payroll = new List<IPayable>
 {
     employee1,
@@ -83,16 +85,16 @@ List<IPayable> payroll = new List<IPayable>
     employee3
 };
 
-// Display Week 2 title and welcome message.
+// Display Week 3 title and welcome message.
 Console.WriteLine("======================================");
 Console.WriteLine("   RETAIL EMPLOYEE MANAGEMENT SYSTEM");
-Console.WriteLine("      SDC320L - Project Week 2");
+Console.WriteLine("      SDC320L - Project Week 3");
 Console.WriteLine("           John Tenney");
 Console.WriteLine("======================================");
 Console.WriteLine();
 Console.WriteLine("Welcome to the Employee Management System!");
 Console.WriteLine("Use the numbered menu to view employees,");
-Console.WriteLine("select a department, or view the payroll.");
+Console.WriteLine("select a department, or view payroll.");
 Console.WriteLine();
 
 // Main application menu.
@@ -107,6 +109,7 @@ while (running)
     Console.WriteLine("3. View Warehouse Department");
     Console.WriteLine("4. View Management Department");
     Console.WriteLine("5. View Payroll Summary");
+    Console.WriteLine("6. View Constructor Demonstration");
     Console.WriteLine("0. Exit");
     Console.WriteLine("================================");
     Console.Write("Enter your selection: ");
@@ -149,7 +152,7 @@ while (running)
                 decimal pay = employee.CalculatePay();
 
                 Console.WriteLine(
-                    $"{employeeInfo.Name} ({employeeInfo.Department}): {pay:C}"
+                    $"{employeeInfo.Name}: {pay:C}"
                 );
 
                 totalPayroll += pay;
@@ -158,6 +161,34 @@ while (running)
             Console.WriteLine("-------------------------------------");
             Console.WriteLine($"Total Payroll: {totalPayroll:C}");
             Console.WriteLine("=====================================");
+            break;
+
+        case "6":
+            Console.WriteLine();
+            Console.WriteLine("======= CONSTRUCTOR DEMONSTRATION =======");
+
+            Console.WriteLine();
+            Console.WriteLine("Parameterized Constructor:");
+
+            // ABSTRACTION: An Employee reference can
+            // access a derived class implementation.
+            Employee example = employee2;
+            example.DisplayEmployeeDetails();
+
+            Console.WriteLine();
+            Console.WriteLine("Default Constructor (Before Update):");
+
+            HourlyEmployee defaultEmployee = new HourlyEmployee();
+            defaultEmployee.DisplayEmployeeDetails();
+
+            Console.WriteLine();
+            Console.WriteLine("Default Constructor (After Update):");
+
+            // ACCESS SPECIFIERS: Public methods update
+            // information with private property setters.
+            employee4.DisplayEmployeeDetails();
+
+            Console.WriteLine("=========================================");
             break;
 
         case "0":

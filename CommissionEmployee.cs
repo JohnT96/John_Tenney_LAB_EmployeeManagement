@@ -1,39 +1,64 @@
 
 /*
  * Name: John Tenney
- * Date: November 22, 2026
+ * Date: December 1, 2026
  * File: CommissionEmployee.cs
- * Assignment: SDC320L - Project Week 2
- * Purpose: Defines an employee who receives a base
+ * Assignment: SDC320L - Project Week 3
+ * Purpose: Defines employees who receive a base
  * salary plus commission based on sales.
  */
 
-// INHERITANCE: CommissionEmployee inherits from Employee.
-// INTERFACE: CommissionEmployee implements IPayable.
 public class CommissionEmployee : Employee, IPayable
 {
-    public decimal BaseSalary { get; set; }
-    public decimal TotalSales { get; set; }
-    public decimal CommissionRate { get; set; }
+    // ACCESS SPECIFIERS: Private setters protect payroll data.
+    public decimal BaseSalary { get; private set; }
+    public decimal TotalSales { get; private set; }
+    public decimal CommissionRate { get; private set; }
 
-    public decimal CalculateCommission()
+    // Default constructor calls the base class constructor.
+    public CommissionEmployee() : base()
+    {
+        BaseSalary = 0m;
+        TotalSales = 0m;
+        CommissionRate = 0m;
+    }
+
+    // Parameterized constructor initializes employee information.
+    public CommissionEmployee(int employeeId, string name,
+        string department, string position, decimal baseSalary,
+        decimal totalSales, decimal commissionRate)
+        : base(employeeId, name, department, position)
+    {
+        BaseSalary = baseSalary;
+        TotalSales = totalSales;
+        CommissionRate = commissionRate;
+    }
+
+    // Private because this calculation is only used in this class.
+    private decimal CalculateCommission()
     {
         return TotalSales * CommissionRate;
     }
 
-    public decimal CalculateTotalPay()
+    // Public method allows payroll information to be updated.
+    public void UpdatePayInfo(decimal baseSalary,
+        decimal totalSales, decimal commissionRate)
+    {
+        BaseSalary = baseSalary;
+        TotalSales = totalSales;
+        CommissionRate = commissionRate;
+    }
+
+    // ABSTRACTION: Overrides the abstract base class method.
+    // Also satisfies the IPayable interface.
+    public override decimal CalculatePay()
     {
         return BaseSalary + CalculateCommission();
     }
 
-    // POLYMORPHISM: Each employee type uses its own
-    // version of CalculatePay() through IPayable.
-    public decimal CalculatePay()
-    {
-        return CalculateTotalPay();
-    }
-
-    public void DisplayCommissionInfo()
+    // POLYMORPHISM: Displays information specific to
+    // commission-based employees.
+    public override void DisplayEmployeeDetails()
     {
         DisplayInfo();
 

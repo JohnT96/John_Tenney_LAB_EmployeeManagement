@@ -1,24 +1,60 @@
 
 /*
  * Name: John Tenney
- * Date: November 15, 2026
+ * Date: December 1, 2026
  * File: Employee.cs
- * Purpose: Defines the base Employee class used to
- * store information shared by all employee types.
+ * Assignment: SDC320L - Project Week 3
+ * Purpose: Abstract base class that stores information
+ * shared by all employee types.
  */
 
-public class Employee
+// ABSTRACTION: Employee is an abstract class.
+// Only derived employee types can be instantiated.
+public abstract class Employee
 {
-    public int EmployeeId { get; set; }
-    public string Name { get; set; } = "";
-    public string Department { get; set; } = "";
-    public string Position { get; set; } = "";
+    // ACCESS SPECIFIERS: Information can be read publicly,
+    // but only modified within this class.
+    public int EmployeeId { get; private set; }
+    public string Name { get; private set; }
+    public string Department { get; private set; }
+    public string Position { get; private set; }
 
-    // Base class for demonstrating inheritance.
-    // Hourly, salaried, and commission employees
-    // will inherit these properties.
+    // Default constructor.
+    // Protected allows derived classes to use it.
+    protected Employee()
+    {
+        EmployeeId = 0;
+        Name = "Unknown";
+        Department = "Unassigned";
+        Position = "Unassigned";
+    }
 
-    public void DisplayInfo()
+    // Parameterized constructor.
+    protected Employee(int employeeId, string name,
+        string department, string position)
+    {
+        EmployeeId = employeeId;
+        Name = name;
+        Department = department;
+        Position = position;
+    }
+
+    // Public method allows employee information to be updated.
+    public void UpdateInfo(string name, string department,
+        string position)
+    {
+        Name = name;
+        Department = department;
+        Position = position;
+    }
+
+    // Abstract methods must be implemented by derived classes.
+    public abstract decimal CalculatePay();
+
+    public abstract void DisplayEmployeeDetails();
+
+    // Protected because only derived classes need this method.
+    protected void DisplayInfo()
     {
         Console.WriteLine($"Employee ID: {EmployeeId}");
         Console.WriteLine($"Name: {Name}");
