@@ -1,9 +1,9 @@
 
 /*
  * Name: John Tenney
- * Date: December 1, 2026
+ * Date: December 8, 2026
  * File: HourlyEmployee.cs
- * Assignment: SDC320L - Project Week 3
+ * Assignment: SDC320L - Project Week 4
  * Purpose: Defines an employee who gets paid
  * based on their hourly rate and hours worked.
  */

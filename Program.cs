@@ -1,203 +1,179 @@
-﻿
 /*
  * Name: John Tenney
- * Date: December 1, 2026
- * File: Program.cs
- * Assignment: SDC320L - Project Week 3
- * Purpose: Main application for the Retail Employee
- * Management System. Demonstrates abstraction,
- * constructors, access specifiers, composition,
- * interfaces, and polymorphism.
+ * Date: December 8, 2026
+ * Assignment: SDC320L - Project Week 4 - Database Interactions
+ * Purpose: Main menu for the Retail Employee Management System.
+ * Allows employees to be added, viewed, updated and deleted in SQLite.
  */
+using Microsoft.Data.Sqlite;
 
-using System;
-using System.Collections.Generic;
-
-// CONSTRUCTORS: Create departments using
-// parameterized constructors.
-Department sales = new Department("Sales");
-Department warehouse = new Department("Warehouse");
-Department management = new Department("Management");
-
-// Create realistic sample employees using
-// parameterized constructors.
-
-CommissionEmployee employee1 = new CommissionEmployee(
-    101,
-    "James Wilson",
-    "Sales",
-    "Sales Consultant",
-    2000m,
-    30000m,
-    0.05m
-);
-
-HourlyEmployee employee2 = new HourlyEmployee(
-    102,
-    "Sarah Johnson",
-    "Warehouse",
-    "Warehouse Associate",
-    20m,
-    40m
-);
-
-SalariedEmployee employee3 = new SalariedEmployee(
-    103,
-    "Michael Davis",
-    "Management",
-    "Store Manager",
-    1250m
-);
-
-// CONSTRUCTORS: Demonstrate a default constructor.
-// Update the object using public methods instead
-// of directly modifying private property setters.
-
-HourlyEmployee employee4 = new HourlyEmployee();
-
-employee4.UpdateInfo(
-    "Emily Brown",
-    "Warehouse",
-    "Inventory Associate"
-);
-
-employee4.UpdatePayInfo(18m, 40m);
-
-// COMPOSITION: Add employees to departments.
-sales.AddEmployee(employee1);
-warehouse.AddEmployee(employee2);
-management.AddEmployee(employee3);
-
-// Store departments in a list.
-List<Department> departments = new List<Department>
-{
-    sales,
-    warehouse,
-    management
-};
-
-// INTERFACE: Different employee types can be
-// stored using the IPayable interface.
-List<IPayable> payroll = new List<IPayable>
-{
-    employee1,
-    employee2,
-    employee3
-};
-
-// Display Week 3 title and welcome message.
+// CONSTRUCTOR: Opens or creates the persistent employee database.
+EmployeeRepository repository = new EmployeeRepository("employees.db");
 Console.WriteLine("======================================");
 Console.WriteLine("   RETAIL EMPLOYEE MANAGEMENT SYSTEM");
-Console.WriteLine("      SDC320L - Project Week 3");
+Console.WriteLine("   Project Week 4 - Database Interactions");
 Console.WriteLine("           John Tenney");
 Console.WriteLine("======================================");
-Console.WriteLine();
-Console.WriteLine("Welcome to the Employee Management System!");
-Console.WriteLine("Use the numbered menu to view employees,");
-Console.WriteLine("select a department, or view payroll.");
-Console.WriteLine();
+Console.WriteLine("Welcome! Use the numbered menu to manage employee records.");
+Console.WriteLine("Changes are saved to employees.db.");
 
-// Main application menu.
-bool running = true;
-
-while (running)
+while (true)
 {
-    Console.WriteLine();
-    Console.WriteLine("========== MAIN MENU ==========");
+    Console.WriteLine("\n========== MAIN MENU ==========");
     Console.WriteLine("1. View All Employees");
     Console.WriteLine("2. View Sales Department");
     Console.WriteLine("3. View Warehouse Department");
     Console.WriteLine("4. View Management Department");
     Console.WriteLine("5. View Payroll Summary");
     Console.WriteLine("6. View Constructor Demonstration");
+    Console.WriteLine("7. Add Employee");
+    Console.WriteLine("8. Find Employee by ID");
+    Console.WriteLine("9. Update Employee");
+    Console.WriteLine("10. Delete Employee");
     Console.WriteLine("0. Exit");
-    Console.WriteLine("================================");
     Console.Write("Enter your selection: ");
-
-    string choice = Console.ReadLine() ?? "";
-
-    switch (choice)
+    string? choice = Console.ReadLine();
+    if (choice == null || choice == "0")
     {
-        case "1":
-            foreach (Department department in departments)
-            {
+        Console.WriteLine("Thank you for using the system!");
+        break;
+    }
+    try
+    {
+        switch (choice)
+        {
+            case "1":
+                Display(repository.GetAll());
+                break;
+            case "2": case "3": case "4":
+                string name = choice == "2" ? "Sales" : choice == "3" ? "Warehouse" : "Management";
+                // COMPOSITION: Rebuild departments from current database records.
+                Department department = new Department(name);
+                foreach (Employee employee in repository.GetAll().Where(e => e.Department == name))
+                    department.AddEmployee(employee);
                 department.DisplayEmployees();
-            }
-            break;
+                break;
+            case "5":
+                decimal total = 0;
+                // ABSTRACTION: IPayable uses each employee's own pay calculation.
+                foreach (IPayable payable in repository.GetAll().OfType<IPayable>())
+                {
+                    Employee employee = (Employee)payable;
+                    decimal pay = payable.CalculatePay();
+                    Console.WriteLine($"{employee.Name}: {pay:C}");
+                    total += pay;
+                }
+                Console.WriteLine($"Total Payroll: {total:C}");
+                break;
+            case "6":
+                HourlyEmployee example = new HourlyEmployee();
+                example.DisplayEmployeeDetails();
+                // ACCESS SPECIFIERS: Public methods modify private setters.
+                example.UpdateInfo("Emily Brown", "Warehouse", "Inventory Associate");
+                example.UpdatePayInfo(18m, 40m);
+                example.DisplayEmployeeDetails();
+                Employee parameterized = new HourlyEmployee(104, "Emily Brown", "Warehouse", "Inventory Associate", 18m, 40m);
+                parameterized.DisplayEmployeeDetails();
+                break;
+            case "7":
+                int addId = ReadId();
+                if (repository.GetAll().Any(e => e.EmployeeId == addId))
+                    Console.WriteLine("Employee ID already exists.");
+                else
+                    Console.WriteLine(repository.Add(ReadEmployee(addId)) ? "Employee added to database." : "Employee ID already exists.");
+                break;
+            case "8":
+                int findId = ReadId();
+                Display(repository.GetAll().Where(e => e.EmployeeId == findId));
+                break;
+            case "9":
+                int updateId = ReadId();
+                Employee? existing = repository.GetAll().FirstOrDefault(e => e.EmployeeId == updateId);
+                if (existing == null) { Console.WriteLine("Employee not found."); break; }
+                existing.DisplayEmployeeDetails();
+                Console.WriteLine("Enter the updated employee information.");
+                Console.WriteLine(repository.Update(ReadEmployee(updateId)) ? "Employee updated in database." : "Employee not found.");
+                break;
+            case "10":
+                int deleteId = ReadId();
+                Console.Write("Delete this employee? (y/n): ");
+                if (Console.ReadLine()?.Trim().ToLower() == "y")
+                    Console.WriteLine(repository.Delete(deleteId) ? "Employee deleted from database." : "Employee not found.");
+                else Console.WriteLine("Delete canceled.");
+                break;
+            default:
+                Console.WriteLine("Invalid selection. Please try again.");
+                break;
+        }
+    }
+    catch (SqliteException ex) { Console.WriteLine("Database error: " + ex.Message); }
+    catch (ArgumentException ex) { Console.WriteLine(ex.Message); }
+    catch (EndOfStreamException) { break; }
+}
 
-        case "2":
-            sales.DisplayEmployees();
-            break;
+static void Display(IEnumerable<Employee> employees)
+{
+    bool found = false;
+    foreach (Employee employee in employees)
+    {
+        found = true;
+        employee.DisplayEmployeeDetails();
+        Console.WriteLine("------------------------------");
+    }
+    if (!found) Console.WriteLine("No employees found.");
+}
 
-        case "3":
-            warehouse.DisplayEmployees();
-            break;
+static string ReadText(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string value = (Console.ReadLine() ?? throw new EndOfStreamException()).Trim();
+        if (value.Length > 0) return value;
+        Console.WriteLine("Please enter a value.");
+    }
+}
 
-        case "4":
-            management.DisplayEmployees();
-            break;
+static int ReadId()
+{
+    while (true)
+    {
+        if (int.TryParse(ReadText("Employee ID: "), out int id) && id > 0) return id;
+        Console.WriteLine("Enter a positive whole number.");
+    }
+}
 
-        case "5":
-            Console.WriteLine();
-            Console.WriteLine("========== PAYROLL SUMMARY ==========");
+static decimal ReadNumber(string prompt, decimal max = 1000000000m)
+{
+    while (true)
+    {
+        if (decimal.TryParse(ReadText(prompt), out decimal number) && number >= 0 && number <= max) return number;
+        Console.WriteLine($"Enter a number between 0 and {max}.");
+    }
+}
 
-            decimal totalPayroll = 0m;
-
-            // POLYMORPHISM: Each employee uses its own
-            // implementation of CalculatePay().
-            foreach (IPayable employee in payroll)
-            {
-                Employee employeeInfo = (Employee)employee;
-
-                decimal pay = employee.CalculatePay();
-
-                Console.WriteLine(
-                    $"{employeeInfo.Name}: {pay:C}"
-                );
-
-                totalPayroll += pay;
-            }
-
-            Console.WriteLine("-------------------------------------");
-            Console.WriteLine($"Total Payroll: {totalPayroll:C}");
-            Console.WriteLine("=====================================");
-            break;
-
-        case "6":
-            Console.WriteLine();
-            Console.WriteLine("======= CONSTRUCTOR DEMONSTRATION =======");
-
-            Console.WriteLine();
-            Console.WriteLine("Parameterized Constructor:");
-
-            // ABSTRACTION: An Employee reference can
-            // access a derived class implementation.
-            Employee example = employee2;
-            example.DisplayEmployeeDetails();
-
-            Console.WriteLine();
-            Console.WriteLine("Default Constructor (Before Update):");
-
-            HourlyEmployee defaultEmployee = new HourlyEmployee();
-            defaultEmployee.DisplayEmployeeDetails();
-
-            Console.WriteLine();
-            Console.WriteLine("Default Constructor (After Update):");
-
-            // ACCESS SPECIFIERS: Public methods update
-            // information with private property setters.
-            employee4.DisplayEmployeeDetails();
-
-            Console.WriteLine("=========================================");
-            break;
-
-        case "0":
-            Console.WriteLine("Thank you for using the system!");
-            running = false;
-            break;
-
-        default:
-            Console.WriteLine("Invalid selection. Please try again.");
-            break;
+static Employee ReadEmployee(int id)
+{
+    string name = ReadText("Name: ");
+    string department;
+    while (true)
+    {
+        string selection = ReadText("Department (1. Sales, 2. Warehouse, 3. Management): ");
+        department = selection switch { "1" => "Sales", "2" => "Warehouse", "3" => "Management", _ => "" };
+        if (department != "") break;
+        Console.WriteLine("Invalid department.");
+    }
+    string position = ReadText("Position: ");
+    while (true)
+    {
+        switch (ReadText("Pay type (1. Hourly, 2. Salary, 3. Commission): "))
+        {
+            case "1": return new HourlyEmployee(id, name, department, position,
+                ReadNumber("Hourly rate: "), ReadNumber("Hours worked: "));
+            case "2": return new SalariedEmployee(id, name, department, position, ReadNumber("Salary: "));
+            case "3": return new CommissionEmployee(id, name, department, position,
+                ReadNumber("Base salary: "), ReadNumber("Total sales: "), ReadNumber("Commission percent (0-100): ", 100) / 100);
+            default: Console.WriteLine("Invalid pay type."); break;
+        }
     }
 }

@@ -1,9 +1,9 @@
 
 /*
  * Name: John Tenney
- * Date: December 1, 2026
+ * Date: December 8, 2026
  * File: Department.cs
- * Assignment: SDC320L - Project Week 3
+ * Assignment: SDC320L - Project Week 4
  * Purpose: Defines a department that contains
  * and manages a collection of employees.
  */

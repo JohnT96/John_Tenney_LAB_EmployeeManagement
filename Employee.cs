@@ -1,9 +1,9 @@
 
 /*
  * Name: John Tenney
- * Date: December 1, 2026
+ * Date: December 8, 2026
  * File: Employee.cs
- * Assignment: SDC320L - Project Week 3
+ * Assignment: SDC320L - Project Week 4
  * Purpose: Abstract base class that stores information
  * shared by all employee types.
  */
